@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人学习计时</title>
+  <style>
+    :root {
+      --bg: #f4f8f2;
+      --panel: #ffffff;
+      --panel-soft: #f9fbf7;
+      --text: #243025;
+      --muted: #748072;
+      --line: #dce6d9;
+      --green: #5f9f73;
+      --green-dark: #3f7f59;
+      --green-soft: #e6f2e8;
+      --mint: #d7f0e2;
+      --blue: #5d8aa8;
+      --amber: #d69b42;
+      --red: #cf6b5b;
+      --shadow: 0 18px 45px rgba(58, 83, 63, 0.12);
+      --radius: 8px;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(215, 240, 226, 0.75), transparent 34rem),
+        linear-gradient(180deg, #f7faf4 0%, var(--bg) 55%, #eef6ec 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 250, 244, 0.9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(220, 230, 217, 0.8);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 20px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--green), #8cc59c);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(95, 159, 115, 0.28);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .help-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--text);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px rgba(36, 48, 37, 0.16);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 14px;
+      overflow-x: auto;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .nav button {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav button.active {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: #c8e3ce;
+      font-weight: 700;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 20px 40px;
+      flex: 1;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(220, 230, 217, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 18px 18px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .card-desc {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .timer-panel {
+      min-height: 390px;
+      display: grid;
+      align-content: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .timer-display {
+      font-size: clamp(46px, 9vw, 86px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted);
+      min-height: 26px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #b7c5b4;
+    }
+
+    .status-dot.running {
+      background: var(--green);
+      box-shadow: 0 0 0 6px rgba(95, 159, 115, 0.12);
+    }
+
+    .status-dot.paused {
+      background: var(--amber);
+      box-shadow: 0 0 0 6px rgba(214, 155, 66, 0.14);
+    }
+
+    .timer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text);
+      background: #eef4ec;
+      border: 1px solid #d7e4d4;
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+      min-width: 110px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 12px 24px rgba(95, 159, 115, 0.22);
+    }
+
+    .btn.warn {
+      color: white;
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .btn.danger {
+      color: white;
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .btn.ghost {
+      min-width: auto;
+      background: transparent;
+      border-color: var(--line);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mini-stat {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 90px;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(95, 159, 115, 0.13);
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    .streak-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #c8e3ce;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 700;
+    }
+
+    .heatmap-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(26, 16px);
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 16px);
+      gap: 5px;
+      min-height: 142px;
+      width: max-content;
+      padding: 4px 0;
+    }
+
+    .heat-cell {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(90, 116, 88, 0.12);
+      background: #edf2ec;
+      position: relative;
+    }
+
+    .heat-cell.l1 { background: #cfe9d5; }
+    .heat-cell.l2 { background: #9fd1ac; }
+    .heat-cell.l3 { background: #65ad78; }
+    .heat-cell.l4 { background: #2f7a4a; }
+
+    .heat-cell.today {
+      outline: 2px solid var(--amber);
+      outline-offset: 1px;
+    }
+
+    .heat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(90, 116, 88, 0.12);
+      background: #edf2ec;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #243025;
+      color: white;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 14px 28px rgba(36, 48, 37, 0.22);
+      transform: translate(-50%, -110%);
+      display: none;
+      white-space: pre-line;
+    }
+
+    .chart-wrap {
+      height: 240px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 18px 8px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff, #f7faf5);
+    }
+
+    .bar-item {
+      flex: 1;
+      min-width: 22px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 7px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .bar {
+      width: 100%;
+      min-height: 4px;
+      border-radius: 7px 7px 3px 3px;
+      background: linear-gradient(180deg, #7fbe8f, var(--green-dark));
+      transition: height 0.25s ease;
+    }
+
+    .growth {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .growth-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .growth-box strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .filters label {
+      min-width: 170px;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-item {
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .record-date {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .record-time {
+      font-weight: 800;
+      color: var(--green-dark);
+      white-space: nowrap;
+    }
+
+    .empty {
+      padding: 34px 18px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #cbdac8;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 40, 32, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow: auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 30px 80px rgba(20, 35, 23, 0.3);
+      border: 1px solid rgba(220, 230, 217, 0.95);
+    }
+
+    .modal-head {
+      padding: 18px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .modal-body {
+      padding: 16px 20px 20px;
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    .modal-actions {
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .quote-text {
+      font-size: 22px;
+      line-height: 1.65;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 0;
+    }
+
+    .quote-sub {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    .guide {
+      display: grid;
+      gap: 14px;
+    }
+
+    .guide h3 {
+      margin: 10px 0 4px;
+      font-size: 16px;
+    }
+
+    .guide ol,
+    .guide ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .guide li {
+      margin: 5px 0;
+    }
+
+    @media (max-width: 860px) {
+      .grid.two,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .help-btn {
+        justify-self: start;
+      }
+
+      .timer-panel {
+        min-height: 330px;
+      }
+
+      .record-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .record-time {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar-inner,
+      .nav-wrap,
+      main {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .brand h1 {
+        font-size: 19px;
+      }
+
+      .brand p {
+        white-space: normal;
+      }
+
+      .quick-stats,
+      .form-row,
+      .growth {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-actions .btn {
+        flex: 1 1 100%;
+      }
+
+      .card-header {
+        flex-direction: column;
+      }
+
+      .filters label {
+        min-width: 100%;
+      }
+
+      .chart-wrap {
+        gap: 6px;
+      }
+
+      .modal-actions .btn {
+        flex: 1 1 100%;
+      }
+
+      .modal {
+        width: 90vw;
+        max-width: 360px;
+      }
+
+      .modal-head .btn.ghost {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">学</div>
+          <div>
+            <h1>个人学习计时</h1>
+            <p>记录每一次开始，也记录慢慢变好的自己</p>
+          </div>
+        </div>
+        <button class="help-btn" id="openGuide" type="button" title="查看完整使用说明">
+          <span aria-hidden="true">?</span>
+          <span>使用说明</span>
+        </button>
+      </div>
+      <div class="nav-wrap">
+        <nav class="nav" aria-label="页面导航">
+          <button type="button" class="active" data-page="home"><span aria-hidden="true">●</span>计时主页</button>
+          <button type="button" data-page="heatmap"><span aria-hidden="true">▦</span>学习热力图</button>
+          <button type="button" data-page="stats"><span aria-hidden="true">▥</span>数据统计</button>
+          <button type="button" data-page="history"><span aria-hidden="true">≡</span>历史记录</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="page-home">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-body timer-panel">
+              <div>
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                <div class="timer-status">
+                  <span class="status-dot" id="timerDot"></span>
+                  <span id="timerStatus">未开始</span>
+                </div>
+              </div>
+              <div class="timer-actions">
+                <button class="btn primary" type="button" id="startBtn"><span aria-hidden="true">▶</span>开始</button>
+                <button class="btn warn" type="button" id="pauseBtn"><span aria-hidden="true">Ⅱ</span>暂停</button>
+                <button class="btn danger" type="button" id="finishBtn"><span aria-hidden="true">■</span>结束保存</button>
+              </div>
+            </div>
+          </article>
+
+          <aside class="grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">今日概览</h2>
+                  <p class="card-desc">计时和补录都会自动计入今日总时长。</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="quick-stats">
+                  <div class="mini-stat">
+                    <strong id="todayTotal">0 分钟</strong>
+                    <span>今日学习</span>
+                  </div>
+                  <div class="mini-stat">
+                    <strong id="weekTotalMini">0 分钟</strong>
+                    <span>本周学习</span>
+                  </div>
+                  <div class="mini-stat">
+                    <strong id="streakMini">0 天</strong>
+                    <span>连续打卡</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">手动补录</h2>
+                  <p class="card-desc">适合补上纸质作业、课堂学习、忘记开计时的时间。</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form class="form" id="manualForm">
+                  <label>
+                    日期
+                    <input type="date" id="manualDate" required>
+                  </label>
+                  <div class="form-row">
+                    <label>
+                      小时
+                      <input type="number" id="manualHours" min="0" max="24" step="1" value="0">
+                    </label>
+                    <label>
+                      分钟
+                      <input type="number" id="manualMinutes" min="0" max="59" step="1" value="30">
+                    </label>
+                  </div>
+                  <label>
+                    备注
+                    <textarea id="manualNote" placeholder="例如：高数复习、英语四级、论文阅读"></textarea>
+                  </label>
+                  <button class="btn primary" type="submit"><span aria-hidden="true">＋</span>保存补录</button>
+                </form>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-heatmap">
+        <div class="streak-line">
+          <div>
+            <h2 class="section-title">学习热力图</h2>
+            <p class="card-desc">最近 26 周的学习分布，颜色越深代表当天学习越久。</p>
+          </div>
+          <div class="streak-badge">连续打卡 <span id="heatmapStreak">0</span> 天</div>
+        </div>
+        <article class="card">
+          <div class="card-body">
+            <div class="heatmap-wrap">
+              <div class="heatmap" id="heatmapGrid" aria-label="最近学习热力图"></div>
+            </div>
+            <div class="heat-legend">
+              <span>少</span>
+              <span class="legend-box"></span>
+              <span class="legend-box heat-cell l1"></span>
+              <span class="legend-box heat-cell l2"></span>
+              <span class="legend-box heat-cell l3"></span>
+              <span class="legend-box heat-cell l4"></span>
+              <span>多</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-stats">
+        <h2 class="section-title">数据统计</h2>
+        <div class="grid three">
+          <article class="card">
+            <div class="card-body mini-stat">
+              <strong id="totalStudy">0 分钟</strong>
+              <span>累计总学习时长</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body mini-stat">
+              <strong id="avgStudy">0 分钟</strong>
+              <span>日均学习时长</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body mini-stat">
+              <strong id="monthTotal">0 分钟</strong>
+              <span>本月学习时长</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid two" style="margin-top:16px;">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">近 14 天趋势</h2>
+                <p class="card-desc">柱形越高，代表当天学习越久。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap" id="trendChart"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">增长情况</h2>
+                <p class="card-desc">自动对比本周与上周、本月与上月。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="growth">
+                <div class="growth-box">
+                  <span>本周增长量</span>
+                  <strong id="weekGrowth">0 分钟</strong>
+                </div>
+                <div class="growth-box">
+                  <span>本周环比</span>
+                  <strong id="weekRate">0%</strong>
+                </div>
+                <div class="growth-box">
+                  <span>本月增长量</span>
+                  <strong id="monthGrowth">0 分钟</strong>
+                </div>
+                <div class="growth-box">
+                  <span>本月环比</span>
+                  <strong id="monthRate">0%</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="streak-line">
+          <div>
+            <h2 class="section-title">历史记录</h2>
+            <p class="card-desc">所有计时和补录都会按时间保存在浏览器本地。</p>
+          </div>
+          <button class="btn ghost" type="button" id="exportBtn">导出 JSON</button>
+        </div>
+        <article class="card">
+          <div class="card-body">
+            <div class="filters">
+              <label>
+                查看范围
+                <select id="historyRange">
+                  <option value="all">全部</option>
+                  <option value="day">按日</option>
+                  <option value="week">按周</option>
+                  <option value="month">按月</option>
+                </select>
+              </label>
+              <label id="historyDateWrap">
+                日期
+                <input type="date" id="historyDate">
+              </label>
+              <label id="historyMonthWrap" style="display:none;">
+                月份
+                <input type="month" id="historyMonth">
+              </label>
+              <button class="btn" type="button" id="clearFilterBtn">重置筛选</button>
+            </div>
+            <div class="record-list" id="recordList"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="quoteTitle">今日一句</h2>
+        <button class="btn ghost" type="button" data-close-modal="quoteModal" style="min-width:42px;">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="quote-text" id="quoteText"></p>
+        <p class="quote-sub">不用一下子变得很厉害，只要今天比昨天多往前走一点。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="quoteClose">关闭</button>
+        <button class="btn primary" type="button" id="quoteSkipToday">今日不再弹出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="encourageModal" role="dialog" aria-modal="true" aria-labelledby="encourageTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="encourageTitle">学习已保存</h2>
+        <button class="btn ghost" type="button" data-close-modal="encourageModal" style="min-width:42px;">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="quote-text" id="encourageText"></p>
+        <p class="quote-sub" id="encourageSub"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" type="button" data-close-modal="encourageModal">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="guideTitle">使用说明</h2>
+        <button class="btn ghost" type="button" data-close-modal="guideModal" style="min-width:42px;">×</button>
+      </div>
+      <div class="modal-body guide">
+        <div>
+          <h3>1. 计时主页</h3>
+          <ol>
+            <li>点击“开始”后，计时器会实时记录本次学习时长。</li>
+            <li>中途离开可以点“暂停”，回来后再点“开始”继续。</li>
+            <li>学习结束后点击“结束保存”，系统会保存到今天的历史记录，并弹出鼓励文案。</li>
+            <li>忘记开计时，可以在“手动补录”里选择日期、填写时长和备注。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>2. 学习热力图</h3>
+          <ol>
+            <li>每个格子代表一天，颜色越深表示当天学习时间越长。</li>
+            <li>鼠标悬浮或手机轻点格子，可以看到当天总时长和记录明细。</li>
+            <li>页面右侧会显示连续打卡天数，有学习记录的日期会被计入打卡。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>3. 数据统计</h3>
+          <ol>
+            <li>自动计算累计总时长、日均时长、本周和本月学习时长。</li>
+            <li>近 14 天趋势图用于观察最近状态。</li>
+            <li>增长量和环比会对比本周/上周、本月/上月；明显增长时会给出进步提醒。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>4. 历史记录</h3>
+          <ol>
+            <li>可以查看全部记录，也可以按日、周、月筛选。</li>
+            <li>“导出 JSON”会下载一份本地备份文件。</li>
+            <li>所有数据保存在当前浏览器本地，换浏览器或清理浏览器数据后可能看不到旧记录。</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" type="button" data-close-modal="guideModal">开始使用</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE = {
+        records: "study_timer_records_v1",
+        timer: "study_timer_state_v1",
+        quoteSkip: "study_timer_quote_skip_date_v1",
+        progressNotice: "study_timer_progress_notice_v1"
+      };
+
+      const quotes = [
+        "你不需要今天就抵达终点，只需要认真走完今天这一小段。",
+        "稳定的努力不会立刻发光，但它会在某一天突然让你看见变化。",
+        "能坐下来开始，就是今天最重要的一步。",
+        "慢一点没有关系，真正拉开差距的是一次次回来继续。",
+        "把注意力放回眼前这一页，未来会因为这些小块时间慢慢变清楚。",
+        "学习不是证明自己不差，而是在一点点把自己养起来。",
+        "今天的专注不会白费，它会变成你以后轻松一点的底气。",
+        "不必等状态完美，先开始，状态会在行动里慢慢回来。",
+        "你每一次记录下来的时间，都是在给自己建立证据。",
+        "别急着否定自己，能坚持记录的人已经在认真改变。"
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const todayKey = () => dateKey(new Date());
+      const pad = (n) => String(n).padStart(2, "0");
+      const dateKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      const parseDate = (key) => {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      };
+      const addDays = (date, days) => {
+        const next = new Date(date);
+        next.setDate(next.getDate() + days);
+        return next;
+      };
+      const startOfWeek = (date) => {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay() || 7;
+        d.setDate(d.getDate() - day + 1);
+        return d;
+      };
+      const startOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
+
+      let records = loadRecords();
+      let timerState = loadTimer();
+      let timerTick = null;
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE.records);
+          const data = raw ? JSON.parse(raw) : [];
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        localStorage.setItem(STORAGE.records, JSON.stringify(records));
+      }
+
+      function loadTimer() {
+        try {
+          const raw = localStorage.getItem(STORAGE.timer);
+          if (!raw) return { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+          const data = JSON.parse(raw);
+          return {
+            status: data.status || "idle",
+            elapsedMs: Number(data.elapsedMs || 0),
+            startedAt: data.startedAt || null,
+            beganAt: data.beganAt || null
+          };
+        } catch {
+          return { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+        }
+      }
+
+      function saveTimer() {
+        localStorage.setItem(STORAGE.timer, JSON.stringify(timerState));
+      }
+
+      function currentElapsedMs() {
+        if (timerState.status === "running" && timerState.startedAt) {
+          return timerState.elapsedMs + (Date.now() - new Date(timerState.startedAt).getTime());
+        }
+        return timerState.elapsedMs || 0;
+      }
+
+      function formatClock(ms) {
+        const total = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return `${pad(h)}:${pad(m)}:${pad(s)}`;
+      }
+
+      function formatDuration(seconds) {
+        const mins = Math.round(seconds / 60);
+        if (mins < 1 && seconds > 0) return "不足 1 分钟";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h <= 0) return `${m} 分钟`;
+        if (m === 0) return `${h} 小时`;
+        return `${h} 小时 ${m} 分钟`;
+      }
+
+      function sumSeconds(list) {
+        return list.reduce((sum, item) => sum + Number(item.durationSeconds || 0), 0);
+      }
+
+      function recordsByDate() {
+        const map = {};
+        records.forEach((record) => {
+          map[record.date] ||= [];
+          map[record.date].push(record);
+        });
+        return map;
+      }
+
+      function secondsOnDate(key) {
+        return sumSeconds(records.filter((record) => record.date === key));
+      }
+
+      function secondsBetween(start, end) {
+        const startKey = dateKey(start);
+        const endKey = dateKey(end);
+        return sumSeconds(records.filter((record) => record.date >= startKey && record.date <= endKey));
+      }
+
+      function currentWeekSeconds() {
+        const now = new Date();
+        return secondsBetween(startOfWeek(now), addDays(startOfWeek(now), 6));
+      }
+
+      function previousWeekSeconds() {
+        const now = new Date();
+        const start = addDays(startOfWeek(now), -7);
+        return secondsBetween(start, addDays(start, 6));
+      }
+
+      function currentMonthSeconds() {
+        const now = new Date();
+        return secondsBetween(startOfMonth(now), new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      }
+
+      function previousMonthSeconds() {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), 0);
+        return secondsBetween(start, end);
+      }
+
+      function calculateStreak() {
+        const map = recordsByDate();
+        let streak = 0;
+        let cursor = new Date();
+        while (map[dateKey(cursor)] && sumSeconds(map[dateKey(cursor)]) > 0) {
+          streak += 1;
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function addRecord({ date, durationSeconds, note, type, startTime, endTime }) {
+        const seconds = Math.max(1, Math.round(Number(durationSeconds || 0)));
+        const record = {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          date,
+          durationSeconds: seconds,
+          note: (note || "").trim(),
+          type,
+          startTime: startTime || "",
+          endTime: endTime || "",
+          createdAt: new Date().toISOString()
+        };
+        records.push(record);
+        records.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+        saveRecords();
+        refreshAll();
+        showEncouragement(seconds);
+      }
+
+      function showModal(id) {
+        $(id).classList.add("show");
+      }
+
+      function closeModal(id) {
+        $(id).classList.remove("show");
+      }
+
+      function showQuoteIfNeeded() {
+        if (localStorage.getItem(STORAGE.quoteSkip) === todayKey()) return;
+        $("quoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        showModal("quoteModal");
+      }
+
+      function showEncouragement(seconds) {
+        const mins = Math.round(seconds / 60);
+        let main = "保存成功，今天又多了一段踏实的努力。";
+        let sub = "小块时间也会累积成真正的进步。";
+        if (mins < 25) {
+          main = "很好，先启动起来就已经赢了一半。";
+          sub = "短时间学习也算数，尤其在不想开始的时候。";
+        } else if (mins < 60) {
+          main = "这是一段很完整的专注，状态不错。";
+          sub = "继续保持这种节奏，比猛冲更稳。";
+        } else if (mins < 120) {
+          main = "你刚刚完成了一次高质量学习。";
+          sub = "超过一小时的投入，会慢慢变成很扎实的底气。";
+        } else {
+          main = "今天这段学习很硬核，值得认真夸一下。";
+          sub = "记得休息和喝水，长期稳定比一次透支更重要。";
+        }
+        $("encourageText").textContent = main;
+        $("encourageSub").textContent = sub;
+        showModal("encourageModal");
+      }
+
+      function maybeShowProgressNotice() {
+        const week = currentWeekSeconds();
+        const prev = previousWeekSeconds();
+        const key = `${todayKey()}-${Math.round(week / 60)}-${Math.round(prev / 60)}`;
+        if (week >= prev + 3600 && week >= 7200 && localStorage.getItem(STORAGE.progressNotice) !== key) {
+          localStorage.setItem(STORAGE.progressNotice, key);
+          $("encourageText").textContent = "这周的学习时长明显增加了。";
+          $("encourageSub").textContent = "不是突然变厉害，而是你真的多做了一些。继续稳住这个节奏。";
+          showModal("encourageModal");
+        }
+      }
+
+      function updateTimerView() {
+        $("timerDisplay").textContent = formatClock(currentElapsedMs());
+        $("timerDot").className = "status-dot";
+        if (timerState.status === "running") {
+          $("timerStatus").textContent = "正在计时";
+          $("timerDot").classList.add("running");
+          $("startBtn").disabled = true;
+          $("pauseBtn").disabled = false;
+          $("finishBtn").disabled = false;
+        } else if (timerState.status === "paused") {
+          $("timerStatus").textContent = "已暂停";
+          $("timerDot").classList.add("paused");
+          $("startBtn").disabled = false;
+          $("pauseBtn").disabled = true;
+          $("finishBtn").disabled = false;
+        } else {
+          $("timerStatus").textContent = "未开始";
+          $("startBtn").disabled = false;
+          $("pauseBtn").disabled = true;
+          $("finishBtn").disabled = true;
+        }
+      }
+
+      function startTimer() {
+        if (timerState.status === "running") return;
+        const now = new Date().toISOString();
+        if (timerState.status === "idle") {
+          timerState.elapsedMs = 0;
+          timerState.beganAt = now;
+        }
+        timerState.status = "running";
+        timerState.startedAt = now;
+        saveTimer();
+        updateTimerView();
+      }
+
+      function pauseTimer() {
+        if (timerState.status !== "running") return;
+        timerState.elapsedMs = currentElapsedMs();
+        timerState.startedAt = null;
+        timerState.status = "paused";
+        saveTimer();
+        updateTimerView();
+      }
+
+      function finishTimer() {
+        const elapsed = currentElapsedMs();
+        if (elapsed < 1000) return;
+        const end = new Date();
+        const began = timerState.beganAt ? new Date(timerState.beganAt) : new Date(end.getTime() - elapsed);
+        addRecord({
+          date: dateKey(end),
+          durationSeconds: Math.round(elapsed / 1000),
+          note: "计时完成",
+          type: "计时",
+          startTime: began.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+          endTime: end.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+        });
+        timerState = { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+        saveTimer();
+        updateTimerView();
+      }
+
+      function refreshHome() {
+        $("todayTotal").textContent = formatDuration(secondsOnDate(todayKey()));
+        $("weekTotalMini").textContent = formatDuration(currentWeekSeconds());
+        $("streakMini").textContent = `${calculateStreak()} 天`;
+      }
+
+      function heatLevel(seconds) {
+        const mins = seconds / 60;
+        if (mins <= 0) return 0;
+        if (mins < 30) return 1;
+        if (mins < 90) return 2;
+        if (mins < 180) return 3;
+        return 4;
+      }
+
+      function renderHeatmap() {
+        const grid = $("heatmapGrid");
+        grid.innerHTML = "";
+        const map = recordsByDate();
+        const today = new Date();
+        const start = addDays(today, -181);
+        const offset = start.getDay();
+        const first = addDays(start, -offset);
+        for (let i = 0; i < 182; i += 1) {
+          const day = addDays(first, i);
+          const key = dateKey(day);
+          const dayRecords = map[key] || [];
+          const seconds = sumSeconds(dayRecords);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = `heat-cell l${heatLevel(seconds)}`;
+          if (key === todayKey()) cell.classList.add("today");
+          const details = dayRecords.length
+            ? dayRecords.map((r) => `${r.type} ${formatDuration(r.durationSeconds)}${r.note ? "：" + r.note : ""}`).join("\n")
+            : "暂无记录";
+          cell.dataset.tip = `${key}\n总时长：${formatDuration(seconds)}\n${details}`;
+          cell.setAttribute("aria-label", cell.dataset.tip);
+          grid.appendChild(cell);
+        }
+        $("heatmapStreak").textContent = calculateStreak();
+      }
+
+      function renderStats() {
+        const total = sumSeconds(records);
+        const activeDays = Object.values(recordsByDate()).filter((items) => sumSeconds(items) > 0).length;
+        const avg = activeDays ? Math.round(total / activeDays) : 0;
+        const week = currentWeekSeconds();
+        const prevWeek = previousWeekSeconds();
+        const month = currentMonthSeconds();
+        const prevMonth = previousMonthSeconds();
+        $("totalStudy").textContent = formatDuration(total);
+        $("avgStudy").textContent = formatDuration(avg);
+        $("monthTotal").textContent = formatDuration(month);
+        $("weekGrowth").textContent = signedDuration(week - prevWeek);
+        $("weekRate").textContent = rateText(week, prevWeek);
+        $("monthGrowth").textContent = signedDuration(month - prevMonth);
+        $("monthRate").textContent = rateText(month, prevMonth);
+        renderTrendChart();
+      }
+
+      function signedDuration(seconds) {
+        const sign = seconds > 0 ? "+" : seconds < 0 ? "-" : "";
+        return sign + formatDuration(Math.abs(seconds));
+      }
+
+      function rateText(now, prev) {
+        if (prev <= 0 && now > 0) return "+100%";
+        if (prev <= 0) return "0%";
+        const rate = Math.round(((now - prev) / prev) * 100);
+        return `${rate > 0 ? "+" : ""}${rate}%`;
+      }
+
+      function renderTrendChart() {
+        const chart = $("trendChart");
+        chart.innerHTML = "";
+        const days = [];
+        const today = new Date();
+        for (let i = 13; i >= 0; i -= 1) {
+          const day = addDays(today, -i);
+          const key = dateKey(day);
+          days.push({ key, seconds: secondsOnDate(key) });
+        }
+        const max = Math.max(1, ...days.map((d) => d.seconds));
+        days.forEach((day) => {
+          const item = document.createElement("div");
+          item.className = "bar-item";
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          bar.style.height = `${Math.max(4, Math.round((day.seconds / max) * 180))}px`;
+          bar.title = `${day.key} ${formatDuration(day.seconds)}`;
+          const label = document.createElement("span");
+          label.textContent = day.key.slice(5).replace("-", "/");
+          item.append(bar, label);
+          chart.appendChild(item);
+        });
+      }
+
+      function renderHistory() {
+        const list = $("recordList");
+        const filtered = filterRecords();
+        list.innerHTML = "";
+        if (!filtered.length) {
+          list.innerHTML = '<div class="empty">暂无符合条件的学习记录。</div>';
+          return;
+        }
+        filtered.forEach((record) => {
+          const item = document.createElement("div");
+          item.className = "record-item";
+          const timeText = record.startTime && record.endTime ? `${record.startTime} - ${record.endTime}` : "手动记录";
+          item.innerHTML = `
+            <div class="record-date">${record.date}</div>
+            <div class="record-meta">
+              <strong>${record.type || "学习"}</strong> · ${timeText}
+              <br>${escapeHtml(record.note || "无备注")}
+            </div>
+            <div class="record-time">${formatDuration(record.durationSeconds)}</div>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      function filterRecords() {
+        const range = $("historyRange").value;
+        const selectedDate = $("historyDate").value || todayKey();
+        const selectedMonth = $("historyMonth").value;
+        if (range === "all") return [...records].sort(sortRecords);
+        if (range === "day") return records.filter((r) => r.date === selectedDate).sort(sortRecords);
+        if (range === "week") {
+          const start = startOfWeek(parseDate(selectedDate));
+          const end = addDays(start, 6);
+          const s = dateKey(start);
+          const e = dateKey(end);
+          return records.filter((r) => r.date >= s && r.date <= e).sort(sortRecords);
+        }
+        if (range === "month") {
+          const month = selectedMonth || todayKey().slice(0, 7);
+          return records.filter((r) => r.date.startsWith(month)).sort(sortRecords);
+        }
+        return records;
+      }
+
+      function sortRecords(a, b) {
+        return (b.date + b.createdAt).localeCompare(a.date + a.createdAt);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function refreshAll() {
+        refreshHome();
+        renderHeatmap();
+        renderStats();
+        renderHistory();
+      }
+
+      function setupEvents() {
+        document.querySelectorAll(".nav button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
+            $(`page-${btn.dataset.page}`).classList.add("active");
+            if (btn.dataset.page === "stats") maybeShowProgressNotice();
+          });
+        });
+
+        $("startBtn").addEventListener("click", startTimer);
+        $("pauseBtn").addEventListener("click", pauseTimer);
+        $("finishBtn").addEventListener("click", finishTimer);
+
+        $("manualForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const hours = Number($("manualHours").value || 0);
+          const minutes = Number($("manualMinutes").value || 0);
+          const seconds = (hours * 60 + minutes) * 60;
+          if (seconds <= 0) {
+            alert("补录时长需要大于 0。");
+            return;
+          }
+          addRecord({
+            date: $("manualDate").value || todayKey(),
+            durationSeconds: seconds,
+            note: $("manualNote").value,
+            type: "补录"
+          });
+          $("manualHours").value = "0";
+          $("manualMinutes").value = "30";
+          $("manualNote").value = "";
+        });
+
+        $("historyRange").addEventListener("change", updateHistoryControls);
+        $("historyDate").addEventListener("change", renderHistory);
+        $("historyMonth").addEventListener("change", renderHistory);
+        $("clearFilterBtn").addEventListener("click", () => {
+          $("historyRange").value = "all";
+          $("historyDate").value = todayKey();
+          $("historyMonth").value = todayKey().slice(0, 7);
+          updateHistoryControls();
+        });
+
+        $("exportBtn").addEventListener("click", exportRecords);
+        $("openGuide").addEventListener("click", () => showModal("guideModal"));
+        $("quoteClose").addEventListener("click", () => closeModal("quoteModal"));
+        $("quoteSkipToday").addEventListener("click", () => {
+          localStorage.setItem(STORAGE.quoteSkip, todayKey());
+          closeModal("quoteModal");
+        });
+
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+          backdrop.addEventListener("click", (event) => {
+            if (event.target === backdrop) closeModal(backdrop.id);
+          });
+        });
+
+        const tooltip = $("tooltip");
+        $("heatmapGrid").addEventListener("mousemove", (event) => {
+          const cell = event.target.closest(".heat-cell");
+          if (!cell) return;
+          tooltip.textContent = cell.dataset.tip;
+          tooltip.style.left = `${event.clientX}px`;
+          tooltip.style.top = `${event.clientY - 10}px`;
+          tooltip.style.display = "block";
+        });
+        $("heatmapGrid").addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+        $("heatmapGrid").addEventListener("click", (event) => {
+          const cell = event.target.closest(".heat-cell");
+          if (!cell) return;
+          alert(cell.dataset.tip);
+        });
+      }
+
+      function updateHistoryControls() {
+        const range = $("historyRange").value;
+        $("historyDateWrap").style.display = range === "day" || range === "week" ? "grid" : "none";
+        $("historyMonthWrap").style.display = range === "month" ? "grid" : "none";
+        renderHistory();
+      }
+
+      function exportRecords() {
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `study-records-${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function init() {
+        $("manualDate").value = todayKey();
+        $("historyDate").value = todayKey();
+        $("historyMonth").value = todayKey().slice(0, 7);
+        setupEvents();
+        updateHistoryControls();
+        refreshAll();
+        updateTimerView();
+        timerTick = setInterval(updateTimerView, 1000);
+        showQuoteIfNeeded();
+      }
+
+      window.addEventListener("beforeunload", () => {
+        if (timerState.status === "running") saveTimer();
+        if (timerTick) clearInterval(timerTick);
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
