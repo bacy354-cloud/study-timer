@@ -1089,8 +1089,8 @@
                 </div>
                 <div class="goal-progress">
                   <div class="goal-progress-head">
-                    <span>今日目标进度</span>
-                    <strong id="goalText">0 / 2 小时</strong>
+                    <span>今日最低目标</span>
+                    <strong id="goalText">0 / 今日目标</strong>
                   </div>
                   <div class="goal-track" aria-hidden="true"><span class="goal-fill" id="goalFill"></span></div>
                 </div>
@@ -1131,6 +1131,7 @@
 
             <article class="card curry-card">
               <img
+                id="curryPhoto"
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Steph_Curry.jpg/500px-Steph_Curry.jpg"
                 alt="斯蒂芬·库里投篮瞬间"
                 loading="lazy"
@@ -1138,8 +1139,8 @@
               <div class="curry-copy">
                 <span>Curry Mode</span>
                 <strong>先投出今天这一球</strong>
-                <p>像练投篮一样，把学习拆成一段一段稳定完成。</p>
-                <a href="https://commons.wikimedia.org/wiki/File:Steph_Curry.jpg" target="_blank" rel="noreferrer">Photo: Erik Drost, CC BY 2.0</a>
+                <p>像练投篮一样，把学习拆成一段一段稳定完成。每天换一张，不重复出手。</p>
+                <a id="curryCredit" href="https://commons.wikimedia.org/wiki/File:Steph_Curry.jpg" target="_blank" rel="noreferrer">Photo: Erik Drost, CC BY 2.0</a>
               </div>
             </article>
 
@@ -1245,7 +1246,7 @@
           <article class="card">
             <div class="card-body mini-stat">
               <strong id="goalMini">0%</strong>
-              <span>今日目标完成度</span>
+              <span>今日最低完成度</span>
             </div>
           </article>
         </div>
@@ -1458,7 +1459,59 @@
 
       const DEFAULT_TASK = "未命名任务";
       const DEFAULT_CATEGORY = "其他";
-      const DAILY_GOAL_SECONDS = 2 * 60 * 60;
+      const WEEKDAY_GOALS = {
+        0: { label: "周日最低 4 小时", seconds: 4 * 60 * 60 },
+        1: { label: "周一最低 5 小时", seconds: 5 * 60 * 60 },
+        2: { label: "周二最低 6 小时", seconds: 6 * 60 * 60 },
+        3: { label: "周三最低 5.5 小时", seconds: 5.5 * 60 * 60 },
+        4: { label: "周四保温 1.5 小时", seconds: 1.5 * 60 * 60 },
+        5: { label: "周五最低 4.5 小时", seconds: 4.5 * 60 * 60 },
+        6: { label: "周六最低 4 小时", seconds: 4 * 60 * 60 }
+      };
+      const CURRY_SHOTS = [
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Stephen_Curry_shooting.jpg/500px-Stephen_Curry_shooting.jpg",
+          alt: "斯蒂芬·库里投篮照片",
+          credit: "Photo: Keith Allison, CC BY-SA 2.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry_shooting.jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Stephen_Curry_close_up.jpg/500px-Stephen_Curry_close_up.jpg",
+          alt: "斯蒂芬·库里大头照",
+          credit: "Photo: Noah Salzman, CC BY-SA 3.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry_close_up.jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Stephen_Curry_Shooting_%28cropped%29.jpg/500px-Stephen_Curry_Shooting_%28cropped%29.jpg",
+          alt: "斯蒂芬·库里训练投篮",
+          credit: "Photo: Cyrus Saatsaz, CC BY-SA 4.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry_Shooting_(cropped).jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Stephen_Curry_%2816454505719%29.jpg/500px-Stephen_Curry_%2816454505719%29.jpg",
+          alt: "斯蒂芬·库里比赛照片",
+          credit: "Photo: Keith Allison, CC BY-SA 2.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry_(16454505719).jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Stephen_Curry%2C_Olympic_Games_2024.jpg/500px-Stephen_Curry%2C_Olympic_Games_2024.jpg",
+          alt: "斯蒂芬·库里奥运会照片",
+          credit: "Photo: Clement Bardot, CC BY-SA 4.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry,_Olympic_Games_2024.jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Stephen_Curry_2.jpg/500px-Stephen_Curry_2.jpg",
+          alt: "斯蒂芬·库里站姿照片",
+          credit: "Photo: Keith Allison, CC BY-SA 2.0",
+          href: "https://commons.wikimedia.org/wiki/File:Stephen_Curry_2.jpg"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Steph_Curry.jpg/500px-Steph_Curry.jpg",
+          alt: "斯蒂芬·库里投篮瞬间",
+          credit: "Photo: Erik Drost, CC BY 2.0",
+          href: "https://commons.wikimedia.org/wiki/File:Steph_Curry.jpg"
+        }
+      ];
       const $ = (id) => document.getElementById(id);
       const todayKey = () => dateKey(new Date());
       const pad = (n) => String(n).padStart(2, "0");
@@ -1547,6 +1600,18 @@
         if (h <= 0) return `${m} 分钟`;
         if (m === 0) return `${h} 小时`;
         return `${h} 小时 ${m} 分钟`;
+      }
+
+      function dailyGoal(date = new Date()) {
+        return WEEKDAY_GOALS[date.getDay()] || WEEKDAY_GOALS[1];
+      }
+
+      function updateCurryPhoto() {
+        const shot = CURRY_SHOTS[new Date().getDay()] || CURRY_SHOTS[0];
+        $("curryPhoto").src = shot.src;
+        $("curryPhoto").alt = shot.alt;
+        $("curryCredit").textContent = shot.credit;
+        $("curryCredit").href = shot.href;
       }
 
       function cleanText(text) {
@@ -1773,11 +1838,12 @@
 
       function refreshHome() {
         const todaySeconds = secondsOnDate(todayKey());
-        const goalRate = Math.min(100, Math.round((todaySeconds / DAILY_GOAL_SECONDS) * 100));
+        const goal = dailyGoal();
+        const goalRate = Math.min(100, Math.round((todaySeconds / goal.seconds) * 100));
         $("todayTotal").textContent = formatDuration(todaySeconds);
         $("weekTotalMini").textContent = formatDuration(currentWeekSeconds());
         $("streakMini").textContent = `${calculateStreak()} 天`;
-        $("goalText").textContent = `${formatDuration(todaySeconds)} / ${formatDuration(DAILY_GOAL_SECONDS)}`;
+        $("goalText").textContent = `${formatDuration(todaySeconds)} / ${goal.label}`;
         $("goalFill").style.width = `${goalRate}%`;
         $("goalMini").textContent = `${goalRate}%`;
       }
@@ -2010,17 +2076,18 @@
         const buckets = todayHourlySeconds();
         const peakSeconds = Math.max(...buckets);
         const peakHour = buckets.indexOf(peakSeconds);
+        const goal = dailyGoal(today);
         const insights = [];
 
         if (!records.length) {
           insights.push(["先建立第一条记录", "开始一次计时或补录一次学习，后面这里会根据你的真实数据给出分析。"]);
         } else {
-          const goalGap = DAILY_GOAL_SECONDS - todaySeconds;
+          const goalGap = goal.seconds - todaySeconds;
           insights.push([
-            todaySeconds >= DAILY_GOAL_SECONDS ? "今天目标已完成" : "今天还差一点",
-            todaySeconds >= DAILY_GOAL_SECONDS
-              ? `今天已学习 ${formatDuration(todaySeconds)}，超过 2 小时目标，可以把后面的任务切成轻量复盘。`
-              : `今天已学习 ${formatDuration(todaySeconds)}，距离 2 小时目标还差 ${formatDuration(goalGap)}。建议先开一个 25 分钟的小任务。`
+            todaySeconds >= goal.seconds ? "今天最低目标已完成" : "今天还差一点",
+            todaySeconds >= goal.seconds
+              ? `今天已学习 ${formatDuration(todaySeconds)}，已经超过${goal.label}，后面的任务可以切成轻量复盘。`
+              : `今天已学习 ${formatDuration(todaySeconds)}，距离${goal.label}还差 ${formatDuration(goalGap)}。建议先开一个 25 分钟的小任务。`
           ]);
 
           const diff = todaySeconds - yesterdaySeconds;
@@ -2249,6 +2316,7 @@
         }
         setupEvents();
         updateHistoryControls();
+        updateCurryPhoto();
         refreshAll();
         updateTimerView();
         timerTick = setInterval(updateTimerView, 1000);
