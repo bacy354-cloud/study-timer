@@ -6,7 +6,7 @@
   <title>个人学习计时</title>
   <style>
     :root {
-      --bg: #f4f8f2;
+      --bg: #f2f5ef;
       --panel: #ffffff;
       --panel-soft: #f9fbf7;
       --text: #243025;
@@ -17,6 +17,8 @@
       --green-soft: #e6f2e8;
       --mint: #d7f0e2;
       --blue: #5d8aa8;
+      --teal: #3c8c8b;
+      --plum: #76628f;
       --amber: #d69b42;
       --red: #cf6b5b;
       --shadow: 0 18px 45px rgba(58, 83, 63, 0.12);
@@ -31,11 +33,18 @@
     body {
       margin: 0;
       color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(215, 240, 226, 0.75), transparent 34rem),
-        linear-gradient(180deg, #f7faf4 0%, var(--bg) 55%, #eef6ec 100%);
+      background: var(--bg) url("assets/study-background.png") center top / cover fixed no-repeat;
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(247, 250, 244, 0.76);
+      pointer-events: none;
     }
 
     button,
@@ -99,6 +108,26 @@
       margin: 0;
       font-size: 22px;
       letter-spacing: 0;
+    }
+
+    .brand-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .owner-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #fff7e8;
+      color: #8a5f1f;
+      border: 1px solid #efd39e;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .brand p {
@@ -180,7 +209,7 @@
     }
 
     .grid.three {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .card {
@@ -240,6 +269,14 @@
       min-height: 26px;
     }
 
+    .current-task {
+      margin-top: 10px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 22px;
+    }
+
     .status-dot {
       width: 10px;
       height: 10px;
@@ -262,6 +299,66 @@
       justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .task-box {
+      display: grid;
+      gap: 12px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: left;
+      padding: 16px;
+      border: 1px solid rgba(220, 230, 217, 0.95);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .task-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .task-chip {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #eef4ec;
+      color: var(--green-dark);
+      border: 1px solid #d4e3d0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .goal-progress {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .goal-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .goal-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7efe4;
+    }
+
+    .goal-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--green));
+      transition: width 0.2s ease;
     }
 
     .btn {
@@ -340,6 +437,52 @@
       margin-top: 6px;
       color: var(--muted);
       font-size: 13px;
+    }
+
+    .curry-card {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .curry-card img {
+      width: 100%;
+      height: 100%;
+      min-height: 146px;
+      object-fit: cover;
+    }
+
+    .curry-copy {
+      padding: 16px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+    }
+
+    .curry-copy span {
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .curry-copy strong {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .curry-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .curry-copy a {
+      color: var(--green-dark);
+      font-size: 11px;
+      text-decoration: none;
     }
 
     .form {
@@ -533,6 +676,96 @@
       font-size: 20px;
     }
 
+    .hour-chart {
+      height: 240px;
+      display: grid;
+      grid-template-columns: repeat(24, minmax(7px, 1fr));
+      align-items: end;
+      gap: 4px;
+      padding: 18px 8px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff, #f7faf5);
+    }
+
+    .hour-item {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 7px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .hour-bar {
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, var(--teal), var(--blue));
+    }
+
+    .insight-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .insight-card {
+      display: grid;
+      gap: 5px;
+      padding: 13px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .insight-card strong {
+      color: var(--green-dark);
+      font-size: 16px;
+    }
+
+    .insight-card span {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .breakdown-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .breakdown-item {
+      display: grid;
+      gap: 7px;
+    }
+
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .breakdown-head strong {
+      color: var(--text);
+    }
+
+    .breakdown-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e9efe7;
+    }
+
+    .breakdown-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--plum), var(--teal));
+    }
+
     .filters {
       display: flex;
       gap: 10px;
@@ -640,7 +873,7 @@
       flex-wrap: wrap;
     }
 
-    .quote-text {
+    .feedback-text {
       font-size: 22px;
       line-height: 1.65;
       font-weight: 700;
@@ -648,7 +881,7 @@
       margin: 0;
     }
 
-    .quote-sub {
+    .feedback-sub {
       margin: 10px 0 0;
       color: var(--muted);
     }
@@ -698,6 +931,10 @@
 
       .record-time {
         justify-self: start;
+      }
+
+      .curry-card {
+        grid-template-columns: 96px 1fr;
       }
     }
 
@@ -751,6 +988,14 @@
       .modal-head .btn.ghost {
         display: none;
       }
+
+      .curry-card {
+        grid-template-columns: 1fr;
+      }
+
+      .curry-card img {
+        max-height: 190px;
+      }
     }
   </style>
 </head>
@@ -761,7 +1006,10 @@
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">学</div>
           <div>
-            <h1>个人学习计时</h1>
+            <div class="brand-line">
+              <h1>个人学习计时</h1>
+              <span class="owner-badge">Bacy's Timer</span>
+            </div>
             <p>记录每一次开始，也记录慢慢变好的自己</p>
           </div>
         </div>
@@ -790,6 +1038,38 @@
                 <div class="timer-status">
                   <span class="status-dot" id="timerDot"></span>
                   <span id="timerStatus">未开始</span>
+                </div>
+                <div class="current-task" id="currentTask">先写下这次要学什么</div>
+              </div>
+              <div class="task-box">
+                <div class="form-row">
+                  <label>
+                    本次任务
+                    <input type="text" id="timerTask" maxlength="40" placeholder="例如：数学错题、英语听力、算法刷题">
+                  </label>
+                  <label>
+                    分类
+                    <select id="timerCategory">
+                      <option value="课程">课程</option>
+                      <option value="作业">作业</option>
+                      <option value="考试">考试</option>
+                      <option value="阅读">阅读</option>
+                      <option value="项目">项目</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="task-chips" aria-label="快速任务">
+                  <button class="task-chip" type="button" data-task="数学错题" data-category="课程">数学错题</button>
+                  <button class="task-chip" type="button" data-task="英语听力" data-category="考试">英语听力</button>
+                  <button class="task-chip" type="button" data-task="项目推进" data-category="项目">项目推进</button>
+                </div>
+                <div class="goal-progress">
+                  <div class="goal-progress-head">
+                    <span>今日目标进度</span>
+                    <strong id="goalText">0 / 2 小时</strong>
+                  </div>
+                  <div class="goal-track" aria-hidden="true"><span class="goal-fill" id="goalFill"></span></div>
                 </div>
               </div>
               <div class="timer-actions">
@@ -826,6 +1106,20 @@
               </div>
             </article>
 
+            <article class="card curry-card">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Steph_Curry.jpg/500px-Steph_Curry.jpg"
+                alt="斯蒂芬·库里投篮瞬间"
+                loading="lazy"
+                referrerpolicy="no-referrer">
+              <div class="curry-copy">
+                <span>Curry Mode</span>
+                <strong>先投出今天这一球</strong>
+                <p>像练投篮一样，把学习拆成一段一段稳定完成。</p>
+                <a href="https://commons.wikimedia.org/wiki/File:Steph_Curry.jpg" target="_blank" rel="noreferrer">Photo: Erik Drost, CC BY 2.0</a>
+              </div>
+            </article>
+
             <article class="card">
               <div class="card-header">
                 <div>
@@ -847,6 +1141,23 @@
                     <label>
                       分钟
                       <input type="number" id="manualMinutes" min="0" max="59" step="1" value="30">
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label>
+                      任务
+                      <input type="text" id="manualTask" maxlength="40" placeholder="例如：复盘错题">
+                    </label>
+                    <label>
+                      分类
+                      <select id="manualCategory">
+                        <option value="课程">课程</option>
+                        <option value="作业">作业</option>
+                        <option value="考试">考试</option>
+                        <option value="阅读">阅读</option>
+                        <option value="项目">项目</option>
+                        <option value="其他">其他</option>
+                      </select>
                     </label>
                   </div>
                   <label>
@@ -908,6 +1219,12 @@
               <span>本月学习时长</span>
             </div>
           </article>
+          <article class="card">
+            <div class="card-body mini-stat">
+              <strong id="goalMini">0%</strong>
+              <span>今日目标完成度</span>
+            </div>
+          </article>
         </div>
 
         <div class="grid two" style="margin-top:16px;">
@@ -952,6 +1269,58 @@
             </div>
           </article>
         </div>
+
+        <div class="grid two" style="margin-top:16px;">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">今日 24 小时分布</h2>
+                <p class="card-desc">看今天学习主要集中在哪些时间段。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="hour-chart" id="todayHourChart"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">每日 / 每周分析</h2>
+                <p class="card-desc">根据本地记录自动生成，不需要调用外部 API。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="insight-list" id="smartInsights"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid two" style="margin-top:16px;">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">本周任务排行</h2>
+                <p class="card-desc">新记录会按任务统计，旧记录会归到“未命名任务”。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="breakdown-list" id="taskBreakdown"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">本周分类分布</h2>
+                <p class="card-desc">帮助你看看时间主要花在课程、考试、阅读还是项目上。</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="breakdown-list" id="categoryBreakdown"></div>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section class="page" id="page-history">
@@ -993,23 +1362,6 @@
 
   <div class="tooltip" id="tooltip"></div>
 
-  <div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="quoteTitle">今日一句</h2>
-        <button class="btn ghost" type="button" data-close-modal="quoteModal" style="min-width:42px;">×</button>
-      </div>
-      <div class="modal-body">
-        <p class="quote-text" id="quoteText"></p>
-        <p class="quote-sub">不用一下子变得很厉害，只要今天比昨天多往前走一点。</p>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" type="button" id="quoteClose">关闭</button>
-        <button class="btn primary" type="button" id="quoteSkipToday">今日不再弹出</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="encourageModal" role="dialog" aria-modal="true" aria-labelledby="encourageTitle">
     <div class="modal">
       <div class="modal-head">
@@ -1017,8 +1369,8 @@
         <button class="btn ghost" type="button" data-close-modal="encourageModal" style="min-width:42px;">×</button>
       </div>
       <div class="modal-body">
-        <p class="quote-text" id="encourageText"></p>
-        <p class="quote-sub" id="encourageSub"></p>
+        <p class="feedback-text" id="encourageText"></p>
+        <p class="feedback-sub" id="encourageSub"></p>
       </div>
       <div class="modal-actions">
         <button class="btn primary" type="button" data-close-modal="encourageModal">知道了</button>
@@ -1036,10 +1388,10 @@
         <div>
           <h3>1. 计时主页</h3>
           <ol>
-            <li>点击“开始”后，计时器会实时记录本次学习时长。</li>
+            <li>先填写本次任务和分类，再点击“开始”，计时器会实时记录本次学习时长。</li>
             <li>中途离开可以点“暂停”，回来后再点“开始”继续。</li>
-            <li>学习结束后点击“结束保存”，系统会保存到今天的历史记录，并弹出鼓励文案。</li>
-            <li>忘记开计时，可以在“手动补录”里选择日期、填写时长和备注。</li>
+            <li>学习结束后点击“结束保存”，系统会保存到今天的历史记录。</li>
+            <li>忘记开计时，可以在“手动补录”里选择日期、填写时长、任务和备注。</li>
           </ol>
         </div>
         <div>
@@ -1054,8 +1406,8 @@
           <h3>3. 数据统计</h3>
           <ol>
             <li>自动计算累计总时长、日均时长、本周和本月学习时长。</li>
-            <li>近 14 天趋势图用于观察最近状态。</li>
-            <li>增长量和环比会对比本周/上周、本月/上月；明显增长时会给出进步提醒。</li>
+            <li>近 14 天趋势图和今日 24 小时分布用于观察学习节奏。</li>
+            <li>每日 / 每周分析会根据任务、分类、目标完成度和周对比给出建议。</li>
           </ol>
         </div>
         <div>
@@ -1078,23 +1430,12 @@
       const STORAGE = {
         records: "study_timer_records_v1",
         timer: "study_timer_state_v1",
-        quoteSkip: "study_timer_quote_skip_date_v1",
         progressNotice: "study_timer_progress_notice_v1"
       };
 
-      const quotes = [
-        "你不需要今天就抵达终点，只需要认真走完今天这一小段。",
-        "稳定的努力不会立刻发光，但它会在某一天突然让你看见变化。",
-        "能坐下来开始，就是今天最重要的一步。",
-        "慢一点没有关系，真正拉开差距的是一次次回来继续。",
-        "把注意力放回眼前这一页，未来会因为这些小块时间慢慢变清楚。",
-        "学习不是证明自己不差，而是在一点点把自己养起来。",
-        "今天的专注不会白费，它会变成你以后轻松一点的底气。",
-        "不必等状态完美，先开始，状态会在行动里慢慢回来。",
-        "你每一次记录下来的时间，都是在给自己建立证据。",
-        "别急着否定自己，能坚持记录的人已经在认真改变。"
-      ];
-
+      const DEFAULT_TASK = "未命名任务";
+      const DEFAULT_CATEGORY = "其他";
+      const DAILY_GOAL_SECONDS = 2 * 60 * 60;
       const $ = (id) => document.getElementById(id);
       const todayKey = () => dateKey(new Date());
       const pad = (n) => String(n).padStart(2, "0");
@@ -1137,17 +1478,23 @@
       function loadTimer() {
         try {
           const raw = localStorage.getItem(STORAGE.timer);
-          if (!raw) return { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+          if (!raw) return emptyTimerState();
           const data = JSON.parse(raw);
           return {
             status: data.status || "idle",
             elapsedMs: Number(data.elapsedMs || 0),
             startedAt: data.startedAt || null,
-            beganAt: data.beganAt || null
+            beganAt: data.beganAt || null,
+            task: cleanText(data.task),
+            category: cleanText(data.category) || "课程"
           };
         } catch {
-          return { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+          return emptyTimerState();
         }
+      }
+
+      function emptyTimerState() {
+        return { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null, task: "", category: "课程" };
       }
 
       function saveTimer() {
@@ -1179,8 +1526,26 @@
         return `${h} 小时 ${m} 分钟`;
       }
 
+      function cleanText(text) {
+        return String(text || "").trim();
+      }
+
+      function recordTask(record) {
+        return cleanText(record.task) || DEFAULT_TASK;
+      }
+
+      function recordCategory(record) {
+        return cleanText(record.category) || DEFAULT_CATEGORY;
+      }
+
       function sumSeconds(list) {
         return list.reduce((sum, item) => sum + Number(item.durationSeconds || 0), 0);
+      }
+
+      function recordsInRange(start, end) {
+        const startKey = dateKey(start);
+        const endKey = dateKey(end);
+        return records.filter((record) => record.date >= startKey && record.date <= endKey);
       }
 
       function recordsByDate() {
@@ -1197,9 +1562,7 @@
       }
 
       function secondsBetween(start, end) {
-        const startKey = dateKey(start);
-        const endKey = dateKey(end);
-        return sumSeconds(records.filter((record) => record.date >= startKey && record.date <= endKey));
+        return sumSeconds(recordsInRange(start, end));
       }
 
       function currentWeekSeconds() {
@@ -1236,7 +1599,7 @@
         return streak;
       }
 
-      function addRecord({ date, durationSeconds, note, type, startTime, endTime }) {
+      function addRecord({ date, durationSeconds, note, type, startTime, endTime, task, category }) {
         const seconds = Math.max(1, Math.round(Number(durationSeconds || 0)));
         const record = {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -1246,6 +1609,8 @@
           type,
           startTime: startTime || "",
           endTime: endTime || "",
+          task: cleanText(task) || DEFAULT_TASK,
+          category: cleanText(category) || DEFAULT_CATEGORY,
           createdAt: new Date().toISOString()
         };
         records.push(record);
@@ -1261,12 +1626,6 @@
 
       function closeModal(id) {
         $(id).classList.remove("show");
-      }
-
-      function showQuoteIfNeeded() {
-        if (localStorage.getItem(STORAGE.quoteSkip) === todayKey()) return;
-        $("quoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
-        showModal("quoteModal");
       }
 
       function showEncouragement(seconds) {
@@ -1306,32 +1665,51 @@
       function updateTimerView() {
         $("timerDisplay").textContent = formatClock(currentElapsedMs());
         $("timerDot").className = "status-dot";
+        const taskText = timerState.status === "idle"
+          ? cleanText($("timerTask").value)
+          : recordTask(timerState);
+        const categoryText = timerState.status === "idle"
+          ? cleanText($("timerCategory").value)
+          : recordCategory(timerState);
+        $("currentTask").textContent = taskText
+          ? `${categoryText || DEFAULT_CATEGORY} · ${taskText}`
+          : "先写下这次要学什么";
         if (timerState.status === "running") {
           $("timerStatus").textContent = "正在计时";
           $("timerDot").classList.add("running");
           $("startBtn").disabled = true;
           $("pauseBtn").disabled = false;
           $("finishBtn").disabled = false;
+          $("timerTask").disabled = true;
+          $("timerCategory").disabled = true;
         } else if (timerState.status === "paused") {
           $("timerStatus").textContent = "已暂停";
           $("timerDot").classList.add("paused");
           $("startBtn").disabled = false;
           $("pauseBtn").disabled = true;
           $("finishBtn").disabled = false;
+          $("timerTask").disabled = true;
+          $("timerCategory").disabled = true;
         } else {
           $("timerStatus").textContent = "未开始";
           $("startBtn").disabled = false;
           $("pauseBtn").disabled = true;
           $("finishBtn").disabled = true;
+          $("timerTask").disabled = false;
+          $("timerCategory").disabled = false;
         }
       }
 
       function startTimer() {
         if (timerState.status === "running") return;
+        const task = cleanText($("timerTask").value);
+        const category = cleanText($("timerCategory").value) || DEFAULT_CATEGORY;
         const now = new Date().toISOString();
         if (timerState.status === "idle") {
           timerState.elapsedMs = 0;
           timerState.beganAt = now;
+          timerState.task = task || DEFAULT_TASK;
+          timerState.category = category;
         }
         timerState.status = "running";
         timerState.startedAt = now;
@@ -1356,20 +1734,29 @@
         addRecord({
           date: dateKey(end),
           durationSeconds: Math.round(elapsed / 1000),
-          note: "计时完成",
+          note: timerState.task ? `计时完成：${timerState.task}` : "计时完成",
           type: "计时",
           startTime: began.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
-          endTime: end.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+          endTime: end.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+          task: timerState.task,
+          category: timerState.category
         });
-        timerState = { status: "idle", elapsedMs: 0, startedAt: null, beganAt: null };
+        timerState = emptyTimerState();
         saveTimer();
+        $("timerTask").value = "";
+        $("timerCategory").value = "课程";
         updateTimerView();
       }
 
       function refreshHome() {
-        $("todayTotal").textContent = formatDuration(secondsOnDate(todayKey()));
+        const todaySeconds = secondsOnDate(todayKey());
+        const goalRate = Math.min(100, Math.round((todaySeconds / DAILY_GOAL_SECONDS) * 100));
+        $("todayTotal").textContent = formatDuration(todaySeconds);
         $("weekTotalMini").textContent = formatDuration(currentWeekSeconds());
         $("streakMini").textContent = `${calculateStreak()} 天`;
+        $("goalText").textContent = `${formatDuration(todaySeconds)} / ${formatDuration(DAILY_GOAL_SECONDS)}`;
+        $("goalFill").style.width = `${goalRate}%`;
+        $("goalMini").textContent = `${goalRate}%`;
       }
 
       function heatLevel(seconds) {
@@ -1399,7 +1786,7 @@
           cell.className = `heat-cell l${heatLevel(seconds)}`;
           if (key === todayKey()) cell.classList.add("today");
           const details = dayRecords.length
-            ? dayRecords.map((r) => `${r.type} ${formatDuration(r.durationSeconds)}${r.note ? "：" + r.note : ""}`).join("\n")
+            ? dayRecords.map((r) => `${recordCategory(r)} / ${recordTask(r)} ${formatDuration(r.durationSeconds)}${r.note ? "：" + r.note : ""}`).join("\n")
             : "暂无记录";
           cell.dataset.tip = `${key}\n总时长：${formatDuration(seconds)}\n${details}`;
           cell.setAttribute("aria-label", cell.dataset.tip);
@@ -1424,6 +1811,9 @@
         $("monthGrowth").textContent = signedDuration(month - prevMonth);
         $("monthRate").textContent = rateText(month, prevMonth);
         renderTrendChart();
+        renderTodayHourChart();
+        renderSmartInsights();
+        renderBreakdowns();
       }
 
       function signedDuration(seconds) {
@@ -1463,6 +1853,196 @@
         });
       }
 
+      function parseTimeToMinutes(time) {
+        const match = String(time || "").match(/(\d{1,2})[^\d]?(\d{2})/);
+        if (!match) return null;
+        const hour = Math.min(23, Math.max(0, Number(match[1])));
+        const minute = Math.min(59, Math.max(0, Number(match[2])));
+        return hour * 60 + minute;
+      }
+
+      function todayHourlySeconds() {
+        const buckets = Array.from({ length: 24 }, () => 0);
+        records.filter((record) => record.date === todayKey()).forEach((record) => {
+          const seconds = Number(record.durationSeconds || 0);
+          const start = parseTimeToMinutes(record.startTime);
+          let end = parseTimeToMinutes(record.endTime);
+          if (start !== null && end !== null) {
+            if (end <= start) end = start + Math.max(1, Math.round(seconds / 60));
+            const span = Math.max(1, end - start);
+            for (let hour = 0; hour < 24; hour += 1) {
+              const from = hour * 60;
+              const to = (hour + 1) * 60;
+              const overlap = Math.max(0, Math.min(end, to) - Math.max(start, from));
+              if (overlap > 0) buckets[hour] += seconds * (overlap / span);
+            }
+            return;
+          }
+
+          const created = record.createdAt ? new Date(record.createdAt) : null;
+          const hour = created && !Number.isNaN(created.getTime()) && dateKey(created) === todayKey()
+            ? created.getHours()
+            : 12;
+          buckets[hour] += seconds;
+        });
+        return buckets;
+      }
+
+      function renderTodayHourChart() {
+        const chart = $("todayHourChart");
+        chart.innerHTML = "";
+        const buckets = todayHourlySeconds();
+        const max = Math.max(1, ...buckets);
+        buckets.forEach((seconds, hour) => {
+          const item = document.createElement("div");
+          item.className = "hour-item";
+          const bar = document.createElement("div");
+          bar.className = "hour-bar";
+          bar.style.height = `${Math.max(4, Math.round((seconds / max) * 180))}px`;
+          bar.title = `${pad(hour)}:00 ${formatDuration(seconds)}`;
+          const label = document.createElement("span");
+          label.textContent = hour % 3 === 0 ? String(hour) : "";
+          item.append(bar, label);
+          chart.appendChild(item);
+        });
+      }
+
+      function groupSeconds(list, getter) {
+        const map = {};
+        list.forEach((record) => {
+          const key = getter(record);
+          map[key] = (map[key] || 0) + Number(record.durationSeconds || 0);
+        });
+        return Object.entries(map).sort((a, b) => b[1] - a[1]);
+      }
+
+      function activeDaysBetween(start, end) {
+        let count = 0;
+        let cursor = new Date(start);
+        while (cursor <= end) {
+          if (secondsOnDate(dateKey(cursor)) > 0) count += 1;
+          cursor = addDays(cursor, 1);
+        }
+        return count;
+      }
+
+      function bestDayBetween(start, end) {
+        let best = { key: dateKey(start), seconds: 0 };
+        let cursor = new Date(start);
+        while (cursor <= end) {
+          const key = dateKey(cursor);
+          const seconds = secondsOnDate(key);
+          if (seconds > best.seconds) best = { key, seconds };
+          cursor = addDays(cursor, 1);
+        }
+        return best;
+      }
+
+      function renderBreakdowns() {
+        const weekStart = startOfWeek(new Date());
+        const weekEnd = addDays(weekStart, 6);
+        const weekRecords = recordsInRange(weekStart, weekEnd);
+        renderBreakdown("taskBreakdown", groupSeconds(weekRecords, recordTask));
+        renderBreakdown("categoryBreakdown", groupSeconds(weekRecords, recordCategory));
+      }
+
+      function renderBreakdown(id, entries) {
+        const box = $(id);
+        box.innerHTML = "";
+        if (!entries.length) {
+          box.innerHTML = '<div class="empty">本周还没有可分析的记录。</div>';
+          return;
+        }
+        const max = Math.max(1, entries[0][1]);
+        entries.slice(0, 5).forEach(([name, seconds]) => {
+          const item = document.createElement("div");
+          item.className = "breakdown-item";
+          item.innerHTML = `
+            <div class="breakdown-head">
+              <strong>${escapeHtml(name)}</strong>
+              <span>${formatDuration(seconds)}</span>
+            </div>
+            <div class="breakdown-track" aria-hidden="true">
+              <span class="breakdown-fill" style="width:${Math.round((seconds / max) * 100)}%"></span>
+            </div>
+          `;
+          box.appendChild(item);
+        });
+      }
+
+      function renderSmartInsights() {
+        const box = $("smartInsights");
+        const today = new Date();
+        const weekStart = startOfWeek(today);
+        const weekEnd = addDays(weekStart, 6);
+        const todaySeconds = secondsOnDate(todayKey());
+        const yesterdaySeconds = secondsOnDate(dateKey(addDays(today, -1)));
+        const weekSeconds = currentWeekSeconds();
+        const prevWeekSeconds = previousWeekSeconds();
+        const weekRecords = recordsInRange(weekStart, weekEnd);
+        const topTask = groupSeconds(weekRecords, recordTask)[0];
+        const topCategory = groupSeconds(weekRecords, recordCategory)[0];
+        const activeDays = activeDaysBetween(weekStart, today);
+        const bestDay = bestDayBetween(weekStart, today);
+        const buckets = todayHourlySeconds();
+        const peakSeconds = Math.max(...buckets);
+        const peakHour = buckets.indexOf(peakSeconds);
+        const insights = [];
+
+        if (!records.length) {
+          insights.push(["先建立第一条记录", "开始一次计时或补录一次学习，后面这里会根据你的真实数据给出分析。"]);
+        } else {
+          const goalGap = DAILY_GOAL_SECONDS - todaySeconds;
+          insights.push([
+            todaySeconds >= DAILY_GOAL_SECONDS ? "今天目标已完成" : "今天还差一点",
+            todaySeconds >= DAILY_GOAL_SECONDS
+              ? `今天已学习 ${formatDuration(todaySeconds)}，超过 2 小时目标，可以把后面的任务切成轻量复盘。`
+              : `今天已学习 ${formatDuration(todaySeconds)}，距离 2 小时目标还差 ${formatDuration(goalGap)}。建议先开一个 25 分钟的小任务。`
+          ]);
+
+          const diff = todaySeconds - yesterdaySeconds;
+          insights.push([
+            diff >= 0 ? "今天比昨天更稳" : "今天暂时低于昨天",
+            `今天比昨天${diff >= 0 ? "多" : "少"} ${formatDuration(Math.abs(diff))}。${diff >= 0 ? "保持这个节奏就好。" : "可以优先补一个最容易开始的任务，不用一次补太多。"}`
+          ]);
+
+          const weekDiff = weekSeconds - prevWeekSeconds;
+          insights.push([
+            weekDiff >= 0 ? "本周学习量在上升" : "本周学习量需要拉回来",
+            `本周 ${formatDuration(weekSeconds)}，比上周${weekDiff >= 0 ? "多" : "少"} ${formatDuration(Math.abs(weekDiff))}，本周已学习 ${activeDays} 天。`
+          ]);
+
+          if (topTask) {
+            insights.push([
+              "本周主线任务很清楚",
+              `投入最多的是「${topTask[0]}」，累计 ${formatDuration(topTask[1])}。如果这是重点科目，可以继续；如果不是，明天可以给真正重点留一段固定时间。`
+            ]);
+          }
+
+          if (topCategory) {
+            insights.push([
+              "时间主要流向",
+              `本周最多时间在「${topCategory[0]}」，占本周 ${Math.round((topCategory[1] / Math.max(1, weekSeconds)) * 100)}%。`
+            ]);
+          }
+
+          if (bestDay.seconds > 0) {
+            insights.push(["本周最佳一天", `${bestDay.key} 学了 ${formatDuration(bestDay.seconds)}，可以回想一下那天的环境和开始方式，复用它。`]);
+          }
+
+          if (peakSeconds > 0) {
+            insights.push(["今天高峰时间段", `今天 ${pad(peakHour)}:00 左右学习最多，约 ${formatDuration(peakSeconds)}。这个时间段可能比较适合安排难任务。`]);
+          }
+        }
+
+        box.innerHTML = insights.slice(0, 6).map(([title, body]) => `
+          <div class="insight-card">
+            <strong>${escapeHtml(title)}</strong>
+            <span>${escapeHtml(body)}</span>
+          </div>
+        `).join("");
+      }
+
       function renderHistory() {
         const list = $("recordList");
         const filtered = filterRecords();
@@ -1478,7 +2058,7 @@
           item.innerHTML = `
             <div class="record-date">${record.date}</div>
             <div class="record-meta">
-              <strong>${record.type || "学习"}</strong> · ${timeText}
+              <strong>${escapeHtml(recordCategory(record))} / ${escapeHtml(recordTask(record))}</strong> · ${record.type || "学习"} · ${timeText}
               <br>${escapeHtml(record.note || "无备注")}
             </div>
             <div class="record-time">${formatDuration(record.durationSeconds)}</div>
@@ -1541,6 +2121,15 @@
         $("startBtn").addEventListener("click", startTimer);
         $("pauseBtn").addEventListener("click", pauseTimer);
         $("finishBtn").addEventListener("click", finishTimer);
+        $("timerTask").addEventListener("input", updateTimerView);
+        $("timerCategory").addEventListener("change", updateTimerView);
+        document.querySelectorAll(".task-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            $("timerTask").value = chip.dataset.task || "";
+            $("timerCategory").value = chip.dataset.category || DEFAULT_CATEGORY;
+            updateTimerView();
+          });
+        });
 
         $("manualForm").addEventListener("submit", (event) => {
           event.preventDefault();
@@ -1555,10 +2144,14 @@
             date: $("manualDate").value || todayKey(),
             durationSeconds: seconds,
             note: $("manualNote").value,
-            type: "补录"
+            type: "补录",
+            task: $("manualTask").value,
+            category: $("manualCategory").value
           });
           $("manualHours").value = "0";
           $("manualMinutes").value = "30";
+          $("manualTask").value = "";
+          $("manualCategory").value = "课程";
           $("manualNote").value = "";
         });
 
@@ -1574,11 +2167,6 @@
 
         $("exportBtn").addEventListener("click", exportRecords);
         $("openGuide").addEventListener("click", () => showModal("guideModal"));
-        $("quoteClose").addEventListener("click", () => closeModal("quoteModal"));
-        $("quoteSkipToday").addEventListener("click", () => {
-          localStorage.setItem(STORAGE.quoteSkip, todayKey());
-          closeModal("quoteModal");
-        });
 
         document.querySelectorAll("[data-close-modal]").forEach((btn) => {
           btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
@@ -1632,12 +2220,15 @@
         $("manualDate").value = todayKey();
         $("historyDate").value = todayKey();
         $("historyMonth").value = todayKey().slice(0, 7);
+        if (timerState.status !== "idle") {
+          $("timerTask").value = recordTask(timerState);
+          $("timerCategory").value = recordCategory(timerState);
+        }
         setupEvents();
         updateHistoryControls();
         refreshAll();
         updateTimerView();
         timerTick = setInterval(updateTimerView, 1000);
-        showQuoteIfNeeded();
       }
 
       window.addEventListener("beforeunload", () => {
